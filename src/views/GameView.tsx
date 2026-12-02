@@ -13,6 +13,7 @@ import { getProfileCached, countryCode, countryName, flagUrl, type Profile } fro
 import { cacheGet, cacheSet, local } from '../lib/cache'
 import EvalGraph from '../components/EvalGraph'
 import MoveList from '../components/MoveList'
+import MoveIcon from '../components/MoveIcon'
 import BoardArrows, { arrowStyle, type EngineArrow } from '../components/BoardArrows'
 
 export type GameSource = {
@@ -546,14 +547,14 @@ function Badge({ square, orientation, cls }: { square: string; orientation: 'whi
   const col = orientation === 'white' ? f : 7 - f
   const row = orientation === 'white' ? 7 - r : r
   return (
-    <span className="badge" style={{ left: `calc(${(col + 1) * 12.5}% - 14px)`, top: `calc(${row * 12.5}% - 8px)`, background: CLASS_META[cls].color }}>
-      {CLASS_META[cls].glyph}
+    <span className="badge" style={{ left: `calc(${(col + 1) * 12.5}% - 16px)`, top: `calc(${row * 12.5}% - 10px)` }}>
+      <MoveIcon cls={cls} size={30} title={false} />
     </span>
   )
 }
 
 function Glyph({ cls, small }: { cls: MoveClass; small?: boolean }) {
-  return <span className={`glyph ${small ? 'sm' : ''}`} style={{ background: CLASS_META[cls].color }} title={CLASS_META[cls].label}>{CLASS_META[cls].glyph}</span>
+  return <MoveIcon cls={cls} size={small ? 17 : 22} />
 }
 
 function findKing(c: Chess, color: 'w' | 'b'): Square | null {

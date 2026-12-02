@@ -139,7 +139,8 @@ export function classifyMove(
   let acc = isBest ? 100 : moveAccuracy(before, after)
 
   let cls: MoveClass
-  if (isBest || loss < 1) cls = 'best'
+  // only the engine's top move is "best"; moves that are nearly as good are "excellent"
+  if (isBest) cls = 'best'
   else if (loss < 3) cls = 'excellent'
   else if (loss < 7) cls = 'good'
   else if (loss < 12) cls = 'inaccuracy'

@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { ROOT, moveNumber, type Tree } from '../lib/tree'
-import { CLASS_META, type MoveAnalysis } from '../lib/analysis'
+import type { MoveAnalysis } from '../lib/analysis'
+import MoveIcon from './MoveIcon'
 
 type Props = {
   tree: Tree
@@ -22,9 +23,9 @@ export default function MoveList({ tree, cur, classes, onSelect, footer }: Props
     if (top < b.scrollTop || top > b.scrollTop + b.clientHeight - 30) b.scrollTop = top - b.clientHeight / 2
   }, [cur])
 
-  const glyph = (id: string, small = true) => {
+  const glyph = (id: string) => {
     const c = classes[id]
-    return c ? <span className={`glyph ${small ? 'sm' : ''}`} style={{ background: CLASS_META[c.cls].color }}>{CLASS_META[c.cls].glyph}</span> : null
+    return c ? <span className="mv-icon"><MoveIcon cls={c.cls} size={16} /></span> : null
   }
 
   const token = (id: string, showNum: boolean) => {
