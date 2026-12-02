@@ -13,6 +13,7 @@ import { getProfileCached, countryCode, countryName, flagUrl, type Profile } fro
 import { cacheGet, cacheSet, local } from '../lib/cache'
 import EvalGraph from '../components/EvalGraph'
 import MoveList from '../components/MoveList'
+import BoardArrows, { arrowStyle, type EngineArrow } from '../components/BoardArrows'
 
 export type GameSource = {
   id: string
@@ -41,6 +42,8 @@ export default function GameView({ source, onBack, onPlayer }: { source: GameSou
   const [progress, setProgress] = useState<[number, number] | null>(null)
   const [depth, setDepth] = useState<number>(() => local.get('depth', 16))
   const [liveOn, setLiveOn] = useState<boolean>(() => local.get('live-engine', true))
+  const [arrowCount, setArrowCount] = useState<number>(() => Math.max(0, Math.min(4, local.get('arrow-count', 1))))
+  const multipv = Math.max(3, arrowCount)
   const [live, setLive] = useState<SearchResult | null>(null)
   const [engineName, setEngineName] = useState('Stockfish')
   const [selected, setSelected] = useState<Square | null>(null)
@@ -114,7 +117,7 @@ export default function GameView({ source, onBack, onPlayer }: { source: GameSou
       }
       if (terminalScore(fen)) return
       const j = engine.search({
-        fen, depth: 22, multipv: 3,
+        fen, depth: 22, multipv,
         onUpdate: (r) => { if (stopped) return; setLive(r); if (r.depth >= 10) saveEval(fen, { lines: r.lines, depth: r.depth }) },
       })
       job = j
@@ -123,7 +126,7 @@ export default function GameView({ source, onBack, onPlayer }: { source: GameSou
     })()
     return () => { stopped = true; job?.cancel() }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cur, fen, liveOn, analyzing, loaded])
+  }, [cur, fen, liveOn, analyzing, loaded, multipv])
 
   // ---- book + grades for every move in the tree (updates live as evaluations arrive) ----
   const inBook = useMemo(() => {
@@ -258,14 +261,21 @@ export default function GameView({ source, onBack, onPlayer }: { source: GameSou
   const lastUci = cur !== ROOT ? node.uci : null
   const liveLines = live?.lines.length ? live.lines : stored?.lines ?? []
 
+  // review hint: the move that should have been played instead of a bad one
   const arrows: { startSquare: string; endSquare: string; color: string }[] = []
-  if (curMove && BAD_CLASSES.includes(curMove.cls) && curMove.bestUci) {
+  if (arrowCount > 0 && curMove && BAD_CLASSES.includes(curMove.cls) && curMove.bestUci) {
     arrows.push({ startSquare: curMove.bestUci.slice(0, 2), endSquare: curMove.bestUci.slice(2, 4), color: 'rgba(129,182,76,0.85)' })
   }
-  if (liveOn && !terminalScore(fen) && liveLines[0]?.pv[0]) {
-    const u = liveLines[0].pv[0]
-    if (!arrows.some((a) => a.startSquare === u.slice(0, 2) && a.endSquare === u.slice(2, 4)))
-      arrows.push({ startSquare: u.slice(0, 2), endSquare: u.slice(2, 4), color: 'rgba(80,140,220,0.75)' })
+  // engine arrows: one per top line, thicker and bluer for better moves
+  const engineArrows: EngineArrow[] = []
+  if (liveOn && arrowCount > 0 && !terminalScore(fen)) {
+    const stm = fen.split(' ')[1] === 'w' ? 1 : -1
+    const wpFor = (l: Score) => (stm === 1 ? winPercent(l) : 100 - winPercent(l))
+    const top = liveLines.filter((l) => l.pv[0]).slice(0, arrowCount)
+    const best = top[0] ? wpFor(top[0]) : 0
+    top.forEach((l, i) => {
+      engineArrows.push({ uci: l.pv[0], ...arrowStyle(i, best - wpFor(l)), label: arrowCount > 1 ? formatScore(l) : undefined })
+    })
   }
 
   const squareStyles: Record<string, React.CSSProperties> = {}
@@ -355,6 +365,7 @@ export default function GameView({ source, onBack, onPlayer }: { source: GameSou
                   lightSquareStyle: { backgroundColor: '#eeeed2' },
                 }}
               />
+              {engineArrows.length > 0 && <BoardArrows arrows={engineArrows} orientation={orientation} />}
               {lastUci && curMove && <Badge square={lastUci.slice(2, 4)} orientation={orientation} cls={curMove.cls} />}
             </div>
           </div>
@@ -460,7 +471,22 @@ export default function GameView({ source, onBack, onPlayer }: { source: GameSou
                 <span />
               </label>
               <span className="small">{engineName}</span>
-              <span className="muted small">{analyzing ? 'busy reviewing' : !liveOn ? 'off' : terminalScore(fen) ? 'game over' : live ? `depth ${live.depth}` : 'thinking…'}</span>
+              <span className="muted small eng-status">{analyzing ? 'busy reviewing' : !liveOn ? 'off' : terminalScore(fen) ? 'game over' : live ? `depth ${live.depth}` : 'thinking…'}</span>
+            </div>
+            <div className="arrow-set">
+              <span className="small muted">Arrows</span>
+              <div className="seg mini">
+                {[0, 1, 2, 3, 4].map((n) => (
+                  <button key={n} className={arrowCount === n ? 'on' : ''} onClick={() => { setArrowCount(n); local.set('arrow-count', n) }}>
+                    {n === 0 ? 'Off' : n}
+                  </button>
+                ))}
+              </div>
+              {arrowCount > 0 && (
+                <span className="arrow-legend small">
+                  <i style={{ background: '#3b9cf5' }} />best <i style={{ background: '#78bf4d' }} />good <i style={{ background: '#e9b13f' }} />dubious <i style={{ background: '#e0524a' }} />bad
+                </span>
+              )}
             </div>
             {liveOn && !terminalScore(fen) && liveLines.map((l) => (
               <div key={l.multipv} className="eline">

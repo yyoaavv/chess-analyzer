@@ -240,3 +240,9 @@ main { max-width: 1240px; margin: 0 auto; padding: 16px max(16px, 3vw) 48px; }
 .fen { display: flex; gap: 8px; padding: 0 4px; }
 .fen code { overflow-wrap: anywhere; font-size: 12px; user-select: all; }
 @media (max-width: 600px) { .pbar { padding-left: 0; } .var-block { margin-left: 8px; } }
+.board-arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
+.arrow-set { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.seg.mini { background: var(--panel-2); }
+.seg.mini button { min-height: 30px; padding: 3px 10px; font-size: 13px; }
+.arrow-legend { display: flex; align-items: center; gap: 4px; color: var(--muted); }
+.arrow-legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; margin-left: 6px; }
