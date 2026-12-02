@@ -19,7 +19,7 @@ export default function BoardArrows({ arrows, orientation }: { arrows: EngineArr
   const ordered = [...arrows].reverse()
   return (
     <svg className="board-arrows" viewBox="0 0 8 8" aria-hidden="true">
-      {ordered.map((a) => {
+      {ordered.map((a, i) => {
         const s = center(a.uci.slice(0, 2)), e = center(a.uci.slice(2, 4))
         const dx = e.x - s.x, dy = e.y - s.y
         const len = Math.hypot(dx, dy)
@@ -37,7 +37,7 @@ export default function BoardArrows({ arrows, orientation }: { arrows: EngineArr
           [bx - px * headW / 2, by - py * headW / 2], [bx - px * hw, by - py * hw], [sx - px * hw, sy - py * hw],
         ].map((p) => p.map((v) => v.toFixed(3)).join(',')).join(' ')
         return (
-          <g key={a.uci} opacity={a.opacity}>
+          <g key={`${i}-${a.uci}`} opacity={a.opacity}>
             <polygon points={points} fill={a.color} />
             {a.label && (
               <g transform={`translate(${(e.x - ux * 0.32).toFixed(3)},${(e.y - uy * 0.32 - 0.36).toFixed(3)})`}>

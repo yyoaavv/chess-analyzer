@@ -268,7 +268,9 @@ export default function GameView({ source, onBack, onPlayer }: { source: GameSou
   if (liveOn && arrowCount > 0 && !terminalScore(fen)) {
     const stm = fen.split(' ')[1] === 'w' ? 1 : -1
     const wpFor = (l: Score) => (stm === 1 ? winPercent(l) : 100 - winPercent(l))
-    const top = liveLines.filter((l) => l.pv[0]).slice(0, arrowCount)
+    // one arrow per distinct move (mid-search, two lines can briefly start with the same move)
+    const seen = new Set<string>()
+    const top = liveLines.filter((l) => l.pv[0] && !seen.has(l.pv[0]) && seen.add(l.pv[0])).slice(0, arrowCount)
     const best = top[0] ? wpFor(top[0]) : 0
     top.forEach((l, i) => {
       engineArrows.push({ uci: l.pv[0], ...arrowStyle(i, best - wpFor(l)) })
