@@ -71,9 +71,9 @@ export function openingName(g: Game): string {
   const slug = src.split('/openings/')[1]
   if (!slug) return g.pgn.match(/\[ECO "([^"]+)"\]/)?.[1] || 'Unknown opening'
   return decodeURIComponent(slug)
-    .replace(/-\d.*$/, '')
+    .replace(/(\.\.\.|-)\d.*$/, '') // drop the move sequence after the name
     .replace(/-/g, ' ')
-    .replace(/\.\.\./g, '')
+    .replace(/\s+(with|and)$/i, '')
     .trim()
 }
 
