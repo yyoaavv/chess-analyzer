@@ -261,12 +261,9 @@ export default function GameView({ source, onBack, onPlayer }: { source: GameSou
   const lastUci = cur !== ROOT ? node.uci : null
   const liveLines = live?.lines.length ? live.lines : stored?.lines ?? []
 
-  // review hint: the move that should have been played instead of a bad one
+  // only arrows for the side to move (the review's "best was" stays in the verdict panel)
   const arrows: { startSquare: string; endSquare: string; color: string }[] = []
-  if (arrowCount > 0 && curMove && BAD_CLASSES.includes(curMove.cls) && curMove.bestUci) {
-    arrows.push({ startSquare: curMove.bestUci.slice(0, 2), endSquare: curMove.bestUci.slice(2, 4), color: 'rgba(129,182,76,0.85)' })
-  }
-  // engine arrows: one per top line, thicker and bluer for better moves
+  // engine arrows: one per top line, thicker and more solid for better moves
   const engineArrows: EngineArrow[] = []
   if (liveOn && arrowCount > 0 && !terminalScore(fen)) {
     const stm = fen.split(' ')[1] === 'w' ? 1 : -1
@@ -274,7 +271,7 @@ export default function GameView({ source, onBack, onPlayer }: { source: GameSou
     const top = liveLines.filter((l) => l.pv[0]).slice(0, arrowCount)
     const best = top[0] ? wpFor(top[0]) : 0
     top.forEach((l, i) => {
-      engineArrows.push({ uci: l.pv[0], ...arrowStyle(i, best - wpFor(l)), label: arrowCount > 1 ? formatScore(l) : undefined })
+      engineArrows.push({ uci: l.pv[0], ...arrowStyle(i, best - wpFor(l)) })
     })
   }
 
@@ -482,11 +479,6 @@ export default function GameView({ source, onBack, onPlayer }: { source: GameSou
                   </button>
                 ))}
               </div>
-              {arrowCount > 0 && (
-                <span className="arrow-legend small">
-                  <i style={{ background: '#3b9cf5' }} />best <i style={{ background: '#78bf4d' }} />good <i style={{ background: '#e9b13f' }} />dubious <i style={{ background: '#e0524a' }} />bad
-                </span>
-              )}
             </div>
             {liveOn && !terminalScore(fen) && liveLines.map((l) => (
               <div key={l.multipv} className="eline">

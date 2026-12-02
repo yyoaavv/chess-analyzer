@@ -2,11 +2,12 @@
 export type EngineArrow = { uci: string; color: string; width: number; opacity: number; label?: string }
 
 export function arrowStyle(rank: number, lossPct: number): { color: string; width: number; opacity: number } {
-  // lossPct = how much worse than the best line, in win-chance points for the side to move
-  const color = lossPct < 2 ? '#3b9cf5' : lossPct < 6 ? '#78bf4d' : lossPct < 15 ? '#e9b13f' : '#e0524a'
-  const width = [0.26, 0.19, 0.145, 0.11][rank] ?? 0.1
-  const opacity = [0.9, 0.78, 0.68, 0.6][rank] ?? 0.55
-  return { color, width, opacity }
+  // lossPct = how much worse than the best line, in win-chance points for the side to move.
+  // All arrows are blue; worse moves are thinner and more transparent.
+  const quality = lossPct < 2 ? 1 : lossPct < 6 ? 0.8 : lossPct < 15 ? 0.6 : 0.42
+  const width = ([0.26, 0.2, 0.16, 0.13][rank] ?? 0.12) * (0.55 + 0.45 * quality)
+  const opacity = ([0.92, 0.8, 0.7, 0.62][rank] ?? 0.55) * quality
+  return { color: '#3b9cf5', width, opacity }
 }
 
 export default function BoardArrows({ arrows, orientation }: { arrows: EngineArrow[]; orientation: 'white' | 'black' }) {
