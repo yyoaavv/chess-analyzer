@@ -9,6 +9,16 @@ export default function Home({ onSearch, onImport }: { onSearch: (u: string) => 
   const [pgn, setPgn] = useState('')
   const [err, setErr] = useState('')
   const [showImport, setShowImport] = useState(false)
+  const [fen, setFen] = useState('')
+  const [fenErr, setFenErr] = useState('')
+
+  const newBoard = () => {
+    const f = fen.trim()
+    if (f) {
+      try { new Chess(f) } catch { setFenErr('That FEN is not a valid position.'); return }
+    }
+    onImport({ id: 'board:' + Date.now().toString(36), pgn: '', fen: f || undefined, white: '', black: '', board: true })
+  }
 
   const importPgn = () => {
     try {
@@ -36,6 +46,18 @@ export default function Home({ onSearch, onImport }: { onSearch: (u: string) => 
             ))}
           </div>
         )}
+      </div>
+
+      <div className="board-start">
+        <div>
+          <b>Analysis board</b>
+          <span className="muted small">Start from the initial position, or paste a FEN. The engine analyzes live and grades every move you play.</span>
+        </div>
+        <div className="board-start-row">
+          <input value={fen} onChange={(e) => { setFen(e.target.value); setFenErr('') }} placeholder="FEN (optional)" spellCheck={false} aria-label="Starting position FEN" />
+          <button className="primary" onClick={newBoard}>New analysis</button>
+        </div>
+        {fenErr && <p className="error">{fenErr}</p>}
       </div>
 
       <div className="home-grid">

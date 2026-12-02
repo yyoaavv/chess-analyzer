@@ -20,6 +20,18 @@ npm run build      # outputs dist/
 npm run preview    # serves dist/ at http://localhost:4173
 ```
 
+## Features
+
+- Search chess.com players and filter their games
+- Full game review: move grades (book to blunder), accuracy, eval graph, key moments
+- Opening book (Lichess chess-openings, public domain): book moves and opening names
+- Branches: try your own moves anywhere; they're kept in the move list and saved per game
+- Live review: every move, including the ones in branches, is graded as the engine sees it; any line can get a full review
+- Analysis board from the starting position or any FEN
+- Player avatars, titles and country flags
+
+To rebuild the opening book: `node scripts/build-book.mjs scripts/openings public/book.json`
+
 ## Engine
 
 - `public/engine/stockfish-19-lite.*` is multi-threaded. It is used automatically when the page is cross-origin isolated. The dev/preview servers, Netlify/Cloudflare (`public/_headers`) and Vercel (`vercel.json`) send the required headers.

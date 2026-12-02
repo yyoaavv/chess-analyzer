@@ -103,3 +103,29 @@ export function timeControlLabel(tc: string) {
   const mins = base >= 60 ? `${base / 60}` : `${base}s`
   return inc ? `${mins}|${inc}` : `${mins} min`
 }
+
+const profileCache = new Map<string, Promise<Profile | null>>()
+/** Cached profile lookup that never throws (used for avatars on the analysis screen). */
+export function getProfileCached(u: string): Promise<Profile | null> {
+  const k = u.toLowerCase()
+  if (!profileCache.has(k)) profileCache.set(k, getProfile(k).catch(() => null))
+  return profileCache.get(k)!
+}
+
+// chess.com uses a few non-ISO codes for regions
+const REGION_FLAGS: Record<string, string> = { XE: 'gb-eng', XS: 'gb-sct', XW: 'gb-wls', XI: 'gb-nir', XK: 'xk' }
+const REGION_NAMES: Record<string, string> = { XE: 'England', XS: 'Scotland', XW: 'Wales', XI: 'Northern Ireland', XK: 'Kosovo', XX: 'International' }
+
+export function countryCode(p: Profile | null | undefined): string | null {
+  return p?.country?.split('/').pop()?.toUpperCase() || null
+}
+export function flagUrl(code: string | null): string | null {
+  if (!code || code === 'XX') return null
+  const c = REGION_FLAGS[code] ?? (/^[A-Z]{2}$/.test(code) && !code.startsWith('X') ? code.toLowerCase() : null)
+  return c ? `https://flagcdn.com/w40/${c}.png` : null
+}
+export function countryName(code: string | null): string {
+  if (!code) return ''
+  if (REGION_NAMES[code]) return REGION_NAMES[code]
+  try { return new Intl.DisplayNames(undefined, { type: 'region' }).of(code) || code } catch { return code }
+}

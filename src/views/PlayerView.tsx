@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
-  getProfile, getStats, getArchives, getMonth, archiveLabel, openingName, outcomeFor, timeControlLabel,
+  getProfile, getStats, getArchives, getMonth, archiveLabel, openingName, outcomeFor, timeControlLabel, countryCode, countryName, flagUrl,
   type Profile, type Stats, type Game, type Outcome,
 } from '../lib/chesscom'
 import { local } from '../lib/cache'
@@ -93,7 +93,7 @@ export default function PlayerView({ username, onOpenGame }: { username: string;
           </h1>
           <div className="muted">
             {profile.name && <>{profile.name} · </>}
-            {profile.country && <>{profile.country.split('/').pop()} · </>}
+            {countryCode(profile) && <>{flagUrl(countryCode(profile)) && <img className="flag" src={flagUrl(countryCode(profile))!} alt="" />}{countryName(countryCode(profile))} · </>}
             {profile.joined && <>Joined {new Date(profile.joined * 1000).getFullYear()}</>}
             {' · '}<a href={profile.url} target="_blank" rel="noreferrer">View on chess.com</a>
           </div>
