@@ -251,3 +251,6 @@ main { max-width: 1240px; margin: 0 auto; padding: 16px max(16px, 3vw) 48px; }
 .mv-icon { display: inline-flex; margin-right: 5px; }
 .report-row span .move-icon, .verdict .move-icon { flex: none; }
 @media (max-width: 600px) { .badge .move-icon { width: 22px; height: 22px; } }
+.mv, .vmv, .moment, .report-row span, .verdict { align-items: center; }
+.mv-icon { align-self: center; line-height: 0; }
+.badge { line-height: 0; }
